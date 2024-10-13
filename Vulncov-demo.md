@@ -1,3 +1,5 @@
+## Vulnerable Demo App
+
 The [demo/src](./demo/src/) folder contains a dummy Flask app that checks if a user inputs the correct credentials.
 
 If you look at the code, you'll find the following vulnerabilities marked with comments:
@@ -46,7 +48,7 @@ Additionally, there's a folder called [demo/tests](.demo/tests) containing a fil
 
 Now, let’s see how the process looks when running a [standalone SAST](#using-a-standalone-sast) versus [using `vulncov`](#using-vulncov).
 
-### Using a standalone SAST 🥱
+## Using a standalone SAST 🥱
 
 If we run `semgrep` like this:
 ```shell
@@ -74,7 +76,7 @@ cat /tmp/semgrep_results.json | jq | grep check_id
 
 The main issue here is that it's flagging functions like `dangerous-system-call` which is in `ping()` function (dead code), as explained in the [Demo section](#demo).
 
-### Using `vulncov` 🪄
+## Using `vulncov` 🪄
 
 Simply run this command:
 
@@ -197,38 +199,3 @@ This way, the generated JSON output will now include a field called `llm_suggest
     In the suggested fix, we replace the manual construction of the SQL string with a parameterized query. The `?` placeholder is used to represent the user input, and the `cursor.execute()` method takes care of substituting the values for the placeholders. This ensures that any malicious SQL code in the user input is properly escaped and cannot be executed.
 
     Additionally, we can also consider using an object-relational mapper (ORM) such as SQLAlchemy which will protect our queries from SQL injection attacks.
-
-## Output JSON structure
-
-Below is a detailed breakdown of the `vulncov` JSON structure:
-
-### `summary`
-The `summary` object provides an overview of the entire analysis:
-
-- **semgrep_input_file**: The name of the JSON file with Semgrep scan results (`semgrep_vulns.json`).
-- **coverage_input_file**: The name of the JSON file with code coverage data (`coverage.json`).
-- **uid**: A unique identifier (UUID) for this analysis session.
-- **timestamp**: The date and time when the analysis was conducted.
-- **number_vulnerabilities_input**: The total number of vulnerabilities detected in the Semgrep input file.
-- **number_vulnerabilities_matched**: The number of vulnerabilities from Semgrep that were matched with executed lines in the test coverage data.
-
-### `matched_results`
-The `matched_results` array contains detailed information about each detected vulnerability that was matched with executed test cases. Each object in this array includes the following:
-
-- **semgrep**: An object detailing a specific vulnerability identified by Semgrep.
-  - **fingerprint**: A unique identifier for the vulnerability, often a hash value representing the location and nature of the issue.
-  - **check_id**: The ID of the Semgrep rule that detected the vulnerability.
-  - **rule_category**: The category of the rule, usually indicating the type of security issue (e.g., "security").
-  - **vulnerability_class**: A list of classes that describe the nature of the vulnerability (e.g., "SQL Injection", "Cross-Site Scripting").
-  - **impact**: The severity level of the vulnerability (e.g., "MEDIUM", "HIGH").
-  - **message**: A detailed description of the vulnerability, its potential impact, and suggested remediation.
-  - **lines**: The specific line of code in the source file where the vulnerability was detected.
-  - **vuln_lines**: An array indicating the exact line numbers in the source code that are vulnerable.
-  - **llm_suggested_fix**: A fix suggestion provided by the LLM. It includes a code fix and also a detailed explanation.
-
-- **test_cases**: An array of test case objects that were executed and matched with the vulnerability identified by Semgrep.
-  - **name**: The name of the test case.
-  - **executed_lines**: An array of line numbers that were executed during the test case.
-  - **matched_lines**: An array of line numbers that both correspond to the vulnerability and were executed during the test case.
-  - **coverage_match_percentage**: The percentage of vulnerable lines that were covered by the test case.
-
